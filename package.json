@@ -1,0 +1,10 @@
+{
+  "name": "agent-base",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "check": "node checks/run.mjs && node --test"
+  }
+}

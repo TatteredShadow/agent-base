@@ -1,0 +1,22 @@
+{
+  "roles": {
+    "advisor": { "agent": "agy", "access": "read" },
+    "copy": { "agent": "agy", "access": "read" },
+    "worker": { "agent": "codex", "access": "write" },
+    "reviewer": { "agent": "codex", "access": "read", "gate": true }
+  },
+  "agents": {
+    "codex": {
+      "read": "codex exec --sandbox read-only -",
+      "write": "codex exec --sandbox workspace-write -"
+    },
+    "claude": {
+      "read": "claude -p --permission-mode plan",
+      "write": "claude -p --permission-mode acceptEdits"
+    },
+    "agy": {
+      "io": "agy-json",
+      "read": "agy --input-format stream-json --output-format stream-json --settings \"{root}/scripts/agy-read.json\""
+    }
+  }
+}

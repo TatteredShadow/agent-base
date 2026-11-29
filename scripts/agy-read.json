@@ -1,0 +1,6 @@
+{
+  "permissions": {
+    "allow": ["read_url(*)"],
+    "deny": ["write_file(*)", "command(*)", "execute_url(*)", "mcp(*)"]
+  }
+}
