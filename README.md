@@ -10,10 +10,10 @@
 
 | 角色 | 默认由谁当 | 权限 | 什么时候用 |
 |---|---|---|---|
-| `advisor` 顾问 | Antigravity CLI（Gemini） | 只读 | 大方案：主 agent 自己出一份，同时请它独立出一份，再合并 |
-| `copy` 文案与交互顾问 | Antigravity CLI（Gemini） | 只读 | 界面文案和交互，主 agent 先做一版再请它改 |
-| `worker` 执行者 | Codex（GPT） | 可写 | 接口已定死、和界面无关的成块模块 |
-| `reviewer` 审查 | Codex（GPT） | 只读，把关 | 合并前必过 |
+| `advisor` 顾问 | Antigravity CLI，Gemini 4 Neon（high） | 只读 | 大方案：主 agent 自己出一份，同时请它独立出一份，再合并 |
+| `copy` 文案与交互顾问 | Antigravity CLI，Gemini 4 Neon（high） | 只读 | 界面文案和交互，主 agent 先做一版再请它改 |
+| `worker` 执行者 | Codex，GPT-6.2 Astra（high） | 可写 | 接口已定死、和界面无关的成块模块 |
+| `reviewer` 审查 | Codex，GPT-6.2 Sol（high） | 只读，把关 | 合并前必过 |
 
 主 agent 就是你直接对话的那个，可以是 Claude Code、Cursor、Codex 或别的，只要它会读 `AGENTS.md`。
 
@@ -95,6 +95,18 @@ node scripts/agent.mjs reviewer . "审查 git diff main...HEAD"
 - `gate`：是否把关。把关角色必须在最后一行给出 `VERDICT: PASS` 或 `VERDICT: BLOCK`
 
 `agents` 写每个命令行在只读和可写时各用什么命令。任务全文从标准输入送进去，命令里只放固定参数。命令里的 `{root}` 会换成框架所在目录。
+
+模型和推理强度也写在这些命令里：
+
+| 命令行 | 指定模型 | 指定推理强度 | 查可用模型 |
+|---|---|---|---|
+| Codex | `-m gpt-6.2-sol` | `-c model_reasoning_effort=high` | 以账号为准 |
+| Antigravity CLI | `--model gemini-4-neon-high` | 模型名自带档位（`-low` 到 `-xhigh`） | `agy models` |
+| Claude Code | `--model <别名或全名>` | `--effort high` | 以账号为准 |
+
+模型是按“命令行 + 只读或可写”设的。两个角色想用同一个命令行的不同模型，就把 `agents` 里那一项整份复制成新的一项（比如 `agy-flash`，`io` 那行也要带上），只改模型参数，再把其中一个角色指过去。
+
+Gemini 4 Neon 需要 Antigravity 的付费档。账号里没有它时，顾问和文案顾问会以退出码 70 报错；用 `agy models` 看自己有哪些模型，把 `--model` 换掉或删掉（删掉就用账号默认模型）。GPT-6.2 的两个模型同理，以你的 ChatGPT 账号能用的为准。
 
 加一个角色：在 `roles` 里加一项，再写一份 `roles/<角色名>.md`，首行以 `# 角色：` 开头。`npm run check` 会核对这些是否对得上。
 
